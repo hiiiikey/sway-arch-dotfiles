@@ -1,0 +1,252 @@
+set $mod Mod4
+floating_modifier $mod
+
+### APPEARANCE ###
+default_border pixel 4
+output eDP-1 scale 1.30 position 0 0
+gaps inner 15
+gaps outer 6
+# workspace $ws1 output eDP-1
+workspace_auto_back_and_forth yes
+corner_radius 9
+blur enable
+default_dim_inactive 0.2
+
+xwayland { force_zero_scaling = true }
+
+# exec --no-startup-id export QT_QPA_PLATFORMTHEME=wayland
+# exec --no-startup-id export QT_STYLE_OVERRIDE=wayland
+
+# Pause media and suspend when closing lid
+bindswitch lid:on exec playerctl pause && systemctl suspend
+
+### AUTOSTART ###
+output * bg ~/Pictures/ramiel.jpg fill
+exec waybar
+exec nm-applet --indicator
+exec blueman-applet
+exec lxsession
+exec dunst
+exec copyq
+exec ibus-daemon
+exec wlsunset -l 9.0 -L 38.7
+exec swayidle -w \
+    timeout 900 'swaymsg "output * dpms off"' \
+    resume 'swaymsg "output * dpms on"' \
+    timeout 1200 'swaylock -f -i ~/Pictures/blue_ramiel.jpg' \
+    timeout 1500 'systemctl suspend' \
+    before-sleep 'swaylock -f -i ~/Pictures/blue_ramiel.jpg'
+exec sway-audio-idle-inhibit
+exec dbus-update-activation-envinroment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+
+### KEYBINDINGS ###
+
+# Set screen brightness controls
+bindsym XF86MonBrightnessUp exec brightnessctl set +5%
+bindsym XF86MonBrightnessDown exec brightnessctl set 3-
+
+# Move the currently focused window to the scratchpad
+bindsym $mod+minus move scratchpad
+
+# Show/cycle through the scratchpad window(s)
+bindsym $mod+plus scratchpad show
+
+# Use pactl to adjust volume in PulseAudio.
+set $refresh_i3status killall -SIGUSR1 i3status
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5% && $refresh_i3status
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5% && $refresh_i3status
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+
+bindsym $mod+T exec alacritty 
+bindsym $mod+Return exec "rofi -show drun"
+bindsym $mod+Period exec "rofi -show emoji"
+
+# kill focused window
+bindsym $mod+q kill
+
+# change focus
+# bindsym $mod+j focus left
+# bindsym $mod+k focus down
+# bindsym $mod+l focus up
+# bindsym $mod+semicolon focus right
+
+# alternatively, you can use the cursor keys:
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# move focused window
+# bindsym $mod+Shift+j move left
+# bindsym $mod+Shift+k move down
+# bindsym $mod+Shift+l move up
+# bindsym $mod+Shift+semicolon move right
+
+# alternatively, you can use the cursor keys:
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Capture a selected area and open in Swappy editor
+bindsym Print exec grim -g "$(slurp)" - | swappy -f -
+
+# Capture the entire screen directly to your clipboard
+bindsym $mod+Print exec grim - | wl-copy
+
+bindsym $mod+e exec "thunar"
+bindsym $mod+b exec /opt/zen-browser-bin/zen-bin
+bindsym --release Control+Alt+q exec xkill
+bindsym $mod+Shift+v exec "copyq show"
+bindsym $mod+Control+v exec pavucontrol
+bindsym $mod+c exec gnome-calculator
+# bindsym XF86Tools exec spotify --uri=%U
+bindsym $mod+F4 exec ~/.local/bin/power-script.sh
+bindsym $mod+p exec ~/.local/bin/tlp-switch.sh
+bindsym Control+Shift+Escape exec alacritty -e btop --no-tty 
+
+# split in horizontal orientation
+bindsym $mod+h split h
+bindsym $mod+v split v
+# enter fullscreen mode for the focused container
+bindsym $mod+f fullscreen toggle
+# bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+y layout toggle split
+bindsym $mod+u sticky toggle
+bindsym $mod+s floating toggle
+bindsym $mod+Tab focus mode_toggle
+# focus the parent container
+bindsym $mod+a focus parent
+# focus the child container
+bindsym $mod+d focus child
+
+# set sticky mode for PiP windows
+for_window [instance=Toolkit] sticky enable
+# Define names for default workspaces for which we configure key bindings later on.
+# We use variables to avoid repeating the names in multiple places.
+set $ws1 "1."
+set $ws2 "2."
+set $ws3 "3."
+set $ws4 "4."
+set $ws5 "5."
+set $ws6 "6."
+set $ws7 "7."
+set $ws8 "8."
+set $ws9 "9."
+set $ws10 "10."
+
+# switch to workspace
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+5 workspace number $ws5
+bindsym $mod+6 workspace number $ws6
+bindsym $mod+7 workspace number $ws7
+bindsym $mod+8 workspace number $ws8
+bindsym $mod+9 workspace number $ws9
+bindsym $mod+0 workspace number $ws10
+
+# move focused container to workspace
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+bindsym $mod+Shift+5 move container to workspace number $ws5
+bindsym $mod+Shift+6 move container to workspace number $ws6
+bindsym $mod+Shift+7 move container to workspace number $ws7
+bindsym $mod+Shift+8 move container to workspace number $ws8
+bindsym $mod+Shift+9 move container to workspace number $ws9
+bindsym $mod+Shift+0 move container to workspace number $ws10
+
+
+
+### FLOATING RULES ###
+for_window [app_id="com.github.hluk.copyq"] floating enable
+for_window [class="gnome-calculator"] floating enable
+for_window [class="wihotspot"] floating enable
+for_window [class="grub-customizer"] floating enable
+for_window [class="bitwarden"] floating enable
+for_window [app_id="mpv"] floating enable
+for_window [app_id="thunar" title="File Operation Progress"] floating enable
+# bitwarden extension in chorme
+for_window [class="Brave-browser" title="Bitwarden"] floating enable # 
+for_window [app_id="blueman-manager"] floating enable
+for_window [class="Leafpad"] floating enable
+for_window [app_id="zen" title="^Extension: \(Bitwarden Password Manager\).*"] floating enable
+for_window [app_id="org.pulseaudio.pavucontrol"] floating enable
+for_window [app_id="org.gnome.NetworkDisplays"] floating enable
+for_window [app_id="nm-connection-editor"] floating enable
+for_window [app_id="fdm"] floating enable
+for_window [class="catfish"] floating enable
+for_window [class="rustdesk"] floating enable
+for_window [class="qalculate-gtk"] floating enable
+for_window [class="Gnome-screenshot"] floating enable
+for_window [class="zen" title="Library"] floating enable 
+for_window [class="Audacious"] floating enable
+for_window [app_id="zen" title="Picture-in-Picture"] floating enable
+for_window [title="nmtui"] floating enable
+
+### SYSTEM CONTROLS ###
+# reload the configuration file
+bindsym $mod+Shift+r reload
+# reloads the configuration file and applies any changes to the running session without exiting the compositor
+
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway?' -b 'Yes' 'swaymsg exit'
+
+# resize window (you can also use the mouse for that)
+mode "resize" {
+        # These bindings trigger as soon as you enter the resize mode
+
+        # Pressing left will shrink the window’s width.
+        # Pressing right will grow the window’s width.
+        # Pressing up will shrink the window’s height.
+        # Pressing down will grow the window’s height.
+        bindsym j resize shrink width 10 px or 10 ppt
+        bindsym k resize grow height 10 px or 10 ppt
+        bindsym l resize shrink height 10 px or 10 ppt
+        bindsym semicolon resize grow width 10 px or 10 ppt
+
+        # same bindings, but for the arrow keys
+        bindsym Left resize shrink width 10 px or 10 ppt
+        bindsym Down resize grow height 10 px or 10 ppt
+        bindsym Up resize shrink height 10 px or 10 ppt
+        bindsym Right resize grow width 10 px or 10 ppt
+
+        # back to normal: Enter or Escape or $mod+r
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+r mode "default"
+}
+
+bindsym $mod+r mode "resize"
+
+### COLORS ###
+# class                 border  backgr. text    indicator
+# client.focused          #81a1c1 #285577 #ffffff #81a1c1
+# client.focused_inactive #4c566a #5f676a #ffffff #4c566a
+# client.unfocused        #4c566a #222222 #888888 #4c566a
+# client.urgent           #81a1c1 #900000 #ffffff #900000
+# client.placeholder      #000000 #0c0c0c #ffffff #000000
+
+client.focused          #8ABEB7 #8ABEB7 #2e3440 #A54242
+client.focused_inactive #4C566A #4C566A #fdf6e3 #2E3440
+client.unfocused        #4C566A #4C566A #fdf6e3 #2E3440
+client.urgent           #A54242 #A54242 #fdf6e3 #2E3440
+
+#bar {
+#        status_command i3status
+#}
+
+input "type:touchpad" {
+	tap enabled
+	natural_scroll enabled
+	dwt enabled # "Disable While Typing"
+}
+
+

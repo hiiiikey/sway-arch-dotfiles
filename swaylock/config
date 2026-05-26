@@ -1,0 +1,5 @@
+ignore-empty-password
+show-failed-attempts
+daemonize
+#indicator-idle-visible
+show-keyboard-layout
